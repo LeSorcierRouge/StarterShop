@@ -31,3 +31,10 @@ All workspace data stays in localStorage for the browser/origin. **No server, us
 
 ## Development
 The app is buildless HTML/CSS/JavaScript. The business rules are isolated in the model script with Node tests. The starter is suitable for creating a new GitHub repository; it contains no user data or credentials. Use a private repo while iterating.
+
+## Cloud edition (v0.2)
+The same interface can run in owner-private mode on a ChatGPT Site with Cloudflare D1. The platform supplies authenticated account identity server-side. The Worker uses the stable Site-specific user ID as the database key; the API does not accept user IDs from clients. Same-origin JSON writes, revision checks, size/shape validation, and private non-cacheable responses protect records from accidental cross-device overwrite or cross-account access.
+
+The standalone HTML file still runs locally without cloud sync. For hosted use, configure a Sites Worker project and D1 binding named `DB` in its own hosting manifest, then run `node cloud/build.mjs`. Apply the migration in `drizzle/0001_workspaces.sql` through the hosting workflow. Do not expose the Worker directly behind a service that allows clients to supply trusted authentication headers. Never commit credentials or user records.
+
+Cloud mode saves each confirmed change to the server and reads the latest records on opening or via Settings > Reload cloud data. If two devices edit simultaneously, the stale write is rejected rather than overwriting newer records. Previous device-local records can be explicitly imported only into an empty cloud workspace or downloaded as a backup. No payment processing or public multi-tenant service is enabled for the private demo.
