@@ -1,0 +1,12 @@
+import {readFile,mkdir,writeFile,cp,rm} from 'node:fs/promises';
+const html=await readFile('index.html','utf8');
+const model=html.match(/<script id="model">([\s\S]*?)<\/script>/)?.[1];
+if(!model)throw Error('Business model not found in index.html');
+const hostedHtml=html.replace('<script id="model">','<script>window.__STARTERSHOP_CLOUD__=true;</script><script id="model">');
+const worker=await readFile('cloud/worker.mjs','utf8');
+await rm('dist',{recursive:true,force:true});
+await mkdir('dist/server',{recursive:true});
+await writeFile('dist/server/index.js',model+'\n'+worker+'\nconst HTML='+JSON.stringify(hostedHtml)+';\nexport default createWorker({HTML,validate:Starter.validState});\n');
+await cp('drizzle','dist/drizzle',{recursive:true});
+await cp('.openai','dist/.openai',{recursive:true});
+console.log('Worker and migrations built.');
